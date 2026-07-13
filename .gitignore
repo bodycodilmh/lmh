@@ -1,0 +1,25 @@
+# 시크릿 — 절대 커밋 금지 (harness I10)
+service_account.json
+*.service_account.json
+
+# Playwright 로그인 세션 프로필
+.pw-profile/
+
+# 런타임 상태/로그
+state.json
+failed.json
+logs/
+screenshots/
+
+# 파이썬
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 실제 설정(예시만 커밋)
+config.json
+
+# 실물 스크랩 HTML(담당자·연락처 PII 포함 가능) — 커밋 금지
+# 회귀테스트용 살균 픽스처는 tests/fixtures/sanitized/ 에 두면 커밋됨(하위폴더는 미매칭)
+tests/fixtures/*.html

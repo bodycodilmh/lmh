@@ -1,0 +1,14 @@
+# harness Level 1 — ruff 린트/포맷 설정
+target-version = "py39"   # 로컬 3.9.6 호환(최종 타깃 3.11+)
+line-length = 100
+
+[lint]
+select = ["E", "F", "I", "N", "UP"]
+
+[lint.isort]
+known-first-party = ["saramin"]
+force-sort-within-sections = true
+
+[format]
+quote-style = "double"
+indent-style = "space"

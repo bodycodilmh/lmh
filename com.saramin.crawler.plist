@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd LaunchAgent — 매주 금요일 오전 10:00 크롤 실행.
+  설치:   cp com.saramin.crawler.plist ~/Library/LaunchAgents/
+          launchctl load ~/Library/LaunchAgents/com.saramin.crawler.plist
+  해제:   launchctl unload ~/Library/LaunchAgents/com.saramin.crawler.plist
+  즉시실행: launchctl start com.saramin.crawler
+  요일/시각 변경: 아래 Weekday(금=5)/Hour/Minute 수정 후 재설치.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.saramin.crawler</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/iminhyeong/.claude/skills/saramin-crawler/run.sh</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key>
+        <integer>5</integer>
+        <key>Hour</key>
+        <integer>10</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/iminhyeong/.claude/skills/saramin-crawler/logs/launchd.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/iminhyeong/.claude/skills/saramin-crawler/logs/launchd.err.log</string>
+</dict>
+</plist>

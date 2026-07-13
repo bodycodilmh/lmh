@@ -1,0 +1,16 @@
+{
+  "industries": ["헬스장", "필라테스", "요가", "종합스포츠센터", "PT샵"],
+  "job_keywords": ["청소미화", "트레이너", "강사", "인포메이션", "코치", "재활", "센터장", "실장", "매니저"],
+  "sheet_id": "16odPp3iQ229dg062t3EK9Td7NBEqyeASAZExn3yLk-k",
+  "sheet_gid": 424358704,
+  "service_account_path": "./service_account.json",
+  "user_data_dir": "./.pw-profile",
+  "delay_min_sec": 2,
+  "delay_max_sec": 5,
+  "save_screenshots": false,
+  "max_pages_per_industry": 50,
+  "max_items_per_keyword": 20,
+  "pause_every": 10,
+  "pause_min_sec": 60,
+  "pause_max_sec": 180
+}

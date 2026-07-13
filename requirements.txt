@@ -1,0 +1,10 @@
+# saramin-crawler 의존성
+# 코어(step-00)는 표준 라이브러리만 사용 → pytest만 있으면 테스트 가능.
+pytest>=7.0
+
+# 이후 step에서 추가(브라우저/시트):
+playwright>=1.40
+beautifulsoup4>=4.12
+lxml>=5.0
+gspread>=6.0
+google-auth>=2.0

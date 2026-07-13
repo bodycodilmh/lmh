@@ -1,0 +1,41 @@
+<!--
+  회귀테스트용 살균 픽스처(step-03). 실물 posting_full_1.html 구조를 그대로 본떴으나
+  담당자/연락처/회사명은 전부 가짜값이다. 구조 변경 감지가 목적이므로 셀렉터 구조를 유지할 것.
+  메인 섹션(jview-0-99999999) + 추천공고 섹션(jview-1-11111111)을 함께 넣어 스코프 검증.
+-->
+<html>
+<body>
+  <section class="jview jview-0-99999999">
+    <div class="tit_area">
+      <div class="basic_info"><h3><a class="company_name">테스트짐 강남점</a></h3></div>
+    </div>
+    <div class="wrap_jv_cont">
+      <div class="jv_cont jv_location">
+        <h2 class="jv_title">근무지위치</h2>
+        <div>(06000) 서울 강남구 테헤란로 123 지도 보기 크게보기 길찾기</div>
+      </div>
+      <div class="jv_cont jv_howto">
+        <div class="cont box">
+          <dl class="guide">
+            <dt>지원방법</dt><dd>사람인 입사지원</dd>
+            <dt>접수양식</dt><dd>사람인 이력서 양식</dd>
+            <dt>담당자</dt><dd>홍길동</dd>
+            <dt>연락처</dt><dd>010-0000-0000</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 추천공고: 파서가 절대 이 값을 뽑으면 안 됨 -->
+  <section class="jview jview-1-11111111">
+    <div class="tit_area">
+      <div class="basic_info"><h3><a class="company_name">추천회사(뽑히면안됨)</a></h3></div>
+    </div>
+    <div class="jv_cont jv_location">
+      <h2 class="jv_title">근무지위치</h2>
+      <div>부산 해운대구 잘못된주소 지도 보기</div>
+    </div>
+  </section>
+</body>
+</html>

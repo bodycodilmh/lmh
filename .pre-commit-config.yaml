@@ -1,0 +1,47 @@
+# harness Level 2 — 커밋 게이트 (전부 로컬/venv 도구 → 오프라인·결정론적)
+# 설치: ./.venv/bin/pre-commit install
+# 수동 전체 실행: ./.venv/bin/pre-commit run --all-files
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff (lint)
+        entry: .venv/bin/ruff check --force-exclude
+        language: system
+        types: [python]
+        require_serial: true
+
+      - id: ruff-format
+        name: ruff (format)
+        entry: .venv/bin/ruff format --force-exclude
+        language: system
+        types: [python]
+        require_serial: true
+
+      - id: mypy-core
+        name: mypy (순수 코어 타입)
+        entry: .venv/bin/mypy scripts/saramin/model.py scripts/saramin/normalize.py scripts/saramin/jobfilter.py scripts/saramin/config.py
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: architecture-test
+        name: 구조 테스트 (불변식 I1~I10 전체)
+        entry: .venv/bin/python -m pytest tests/test_architecture.py -x -q
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: unit-tests
+        name: 유닛테스트 전체 (I8)
+        entry: .venv/bin/python -m pytest tests/ -x -q
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: block-secrets
+        name: 시크릿 커밋 차단 (I10)
+        entry: bash -c 'git diff --cached --name-only | grep -E "(^|/)(service_account\.json|\.pw-profile)" && { echo "❌ 시크릿 파일을 커밋하려 합니다. ✅ .gitignore로 제외하세요. 📖 AGENTS.md I10"; exit 1; } || exit 0'
+        language: system
+        pass_filenames: false
+        always_run: true

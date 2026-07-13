@@ -92,8 +92,9 @@ def search_combo(page, industry: str, keyword: str, config, known_urls: set) -> 
     local: set[str] = set()
     for page_no in range(1, config.max_pages_per_industry + 1):
         raw = collect_from_page(page, query, page_no)
-        if not raw:  # 빈 페이지 → 마지막
+        if not raw:  # 검색 결과 없음(빈 페이지) → 다음 키워드로
             break
+        added = 0
         for it in raw:
             url = clean_posting_url(it.get("url", ""))
             if url and url in known_urls:
@@ -104,8 +105,11 @@ def search_combo(page, industry: str, keyword: str, config, known_urls: set) -> 
                 continue
             local.add(url)
             collected.append({"title": it.get("title", ""), "url": url, "industry": industry})
+            added += 1
             if len(collected) >= cap:
                 return collected
+        if added == 0:  # 이 페이지에 새 매칭 없음 → 다음 키워드로(깊은 페이지 낭비 방지)
+            break
         _sleep(config)
     return collected
 

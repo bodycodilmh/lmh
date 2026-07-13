@@ -21,6 +21,8 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from playwright.sync_api import Error as PlaywrightError  # noqa: E402
+
 from saramin import notify, pipeline, search, session, sheets, state  # noqa: E402
 from saramin.config import ConfigError, load_config  # noqa: E402
 from saramin.errors import AbortCrawlError, SessionExpiredError  # noqa: E402
@@ -142,6 +144,11 @@ def main() -> int:
         notify.notify("사람인 크롤러", f"연속 실패로 중단: {e}")
         print(f"⚠️ {e}")
         return 4
+    except PlaywrightError as e:
+        # 브라우저 창을 닫았거나 페이지가 사라짐 → 트레이스백 없이 안전 종료
+        logger.error(f"브라우저 종료/오류: {type(e).__name__}")
+        print("⚠️ 브라우저가 닫혔습니다. 창을 열어둔 채 다시 실행하세요.")
+        return 5
     finally:
         session.close(pw, context)
     return 0

@@ -94,3 +94,11 @@ def test_search_combo_filters_non_matching_titles(monkeypatch):
     )
     found = search.search_combo(None, "헬스장", "트레이너", _cfg(), set())
     assert found == []
+
+
+def test_search_combo_skips_keyword_when_page_has_no_new_match(monkeypatch):
+    # 1페이지 무매칭 → 2페이지에 매칭이 있어도 도달하지 않고 다음 키워드로
+    pages = {1: [{"title": "회계 사원", "url": "x1"}], 2: [{"title": "트레이너 모집", "url": "x2"}]}
+    monkeypatch.setattr(search, "collect_from_page", lambda page, kw, n: pages.get(n, []))
+    found = search.search_combo(None, "헬스장", "트레이너", _cfg(), set())
+    assert found == []  # page2 미도달

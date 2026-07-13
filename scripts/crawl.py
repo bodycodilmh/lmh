@@ -42,12 +42,10 @@ def run(config, page, ws, *, dry_run: bool, limit: int | None, logger, pause: bo
     failed = state.load_failed(FAILED_PATH)
     no = [sheets.next_no(ws)]  # 리스트로 감싸 콜백 클로저에서 증가
 
-    known_urls = set(processed) | sheets.load_existing_urls(ws)  # 이전 수집분(검색 조기종료)
+    known_urls = set(processed) | sheets.load_existing_urls(ws)  # 이전 수집분(검색에서 스킵)
     logger.info(f"시작: 기존 중복키 {len(seen)}개, 이전 URL {len(known_urls)}개")
-    items = search.collect_posting_urls(
-        page.context, config, known_urls=known_urls, max_items=limit
-    )
-    logger.info(f"대상 공고 {len(items)}건 (dry_run={dry_run})")
+
+    handled = [0]  # 전체 누적 처리 건수(휴식 타이밍용)
 
     def parse(item):
         record = parse_posting(page, item)
@@ -76,26 +74,40 @@ def run(config, page, ws, *, dry_run: bool, limit: int | None, logger, pause: bo
             raise AbortCrawlError(f"연속 실패 {consecutive}회 — 중단")
         time.sleep(min(2**consecutive, BACKOFF_CAP_SEC))  # 지수 백오프
 
-    def on_progress(handled):
-        # pause_every 건마다 1~3분(config) 무작위 휴식 — 차단 예방(--no-pause 시 생략)
-        if pause and config.pause_every > 0 and handled % config.pause_every == 0:
+    def on_progress(_n):
+        handled[0] += 1  # 조합에 걸쳐 전역 카운트
+        if pause and config.pause_every > 0 and handled[0] % config.pause_every == 0:
             secs = random.uniform(config.pause_min_sec, config.pause_max_sec)
-            logger.info(f"{handled}건 처리 — {secs:.0f}초 휴식")
+            logger.info(f"{handled[0]}건 처리 — {secs:.0f}초 휴식")
             time.sleep(secs)
 
-    return pipeline.process_items(
-        items,
-        parse=parse,
-        seen=seen,
-        processed=processed,
-        failed=failed,
-        today=today,
-        on_admit=on_admit,
-        on_checkpoint=on_checkpoint,
-        fatal_exceptions=(SessionExpiredError,),
-        on_failure=on_failure,
-        on_progress=on_progress,
-    )
+    total = {"수집": 0, "중복스킵": 0, "재개스킵": 0, "실패": 0}
+    page_obj = page.context.pages[0] if page.context.pages else page
+
+    # 조합별로 검색 → 즉시 파싱·저장 → 다음 조합 (검색만 계속하지 않도록 교차 실행)
+    for industry in config.industries:
+        for keyword in config.job_keywords:
+            found = search.search_combo(page_obj, industry, keyword, config, known_urls)
+            logger.info(f"{industry} × {keyword}: {len(found)}건 → 파싱")
+            part = pipeline.process_items(
+                found,
+                parse=parse,
+                seen=seen,
+                processed=processed,
+                failed=failed,
+                today=today,
+                on_admit=on_admit,
+                on_checkpoint=on_checkpoint,
+                fatal_exceptions=(SessionExpiredError,),
+                on_failure=on_failure,
+                on_progress=on_progress,
+            )
+            for k in total:
+                total[k] += part[k]
+            if limit is not None and total["수집"] >= limit:
+                logger.info(f"수집 상한({limit}) 도달 — 종료")
+                return total
+    return total
 
 
 def main() -> int:

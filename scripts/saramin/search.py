@@ -97,10 +97,8 @@ def search_combo(page, industry: str, keyword: str, config, known_urls: set) -> 
         added = 0
         for it in raw:
             url = clean_posting_url(it.get("url", ""))
-            if url and url in known_urls:
-                return collected  # 이전 수집분 도달 → 다음 키워드로
-            if not url or url in local:
-                continue
+            if not url or url in local or url in known_urls:
+                continue  # 이미 수집분/중복은 건너뛰고 아래 신규를 계속 본다
             if not passes_job_filter(it.get("title", ""), [keyword]):
                 continue
             local.add(url)
@@ -108,7 +106,7 @@ def search_combo(page, industry: str, keyword: str, config, known_urls: set) -> 
             added += 1
             if len(collected) >= cap:
                 return collected
-        if added == 0:  # 이 페이지에 새 매칭 없음 → 다음 키워드로(깊은 페이지 낭비 방지)
+        if added == 0:  # 이 페이지에 새 매칭 없음(전부 기존/무매칭) → 다음 키워드로
             break
         _sleep(config)
     return collected

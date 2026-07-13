@@ -75,15 +75,28 @@ def test_search_combo_caps_at_keyword_limit(monkeypatch):
     assert all(it["industry"] == "헬스장" for it in found)
 
 
-def test_search_combo_stops_on_known_url(monkeypatch):
-    # 한 페이지에 5건, 3번째 URL은 이미 수집분 → 앞의 2건만 담고 종료
+def test_search_combo_skips_known_and_keeps_collecting_new(monkeypatch):
+    # 최상단에 이미 수집분(u2)이 섞여 있어도 스킵하고 나머지 신규를 계속 수집
     monkeypatch.setattr(
         search,
         "collect_from_page",
         lambda page, kw, n: [{"title": f"트레이너 {i}", "url": f"u{i}"} for i in range(5)],
     )
     found = search.search_combo(None, "헬스장", "트레이너", _cfg(), known_urls={"u2"})
-    assert [it["url"] for it in found] == ["u0", "u1"]
+    assert [it["url"] for it in found] == ["u0", "u1", "u3", "u4"]
+
+
+def test_search_combo_skips_keyword_when_all_known(monkeypatch):
+    # 페이지가 전부 이전 수집분이면(새 매칭 0) 다음 키워드로
+    monkeypatch.setattr(
+        search,
+        "collect_from_page",
+        lambda page, kw, n: [{"title": f"트레이너 {i}", "url": f"u{i}"} for i in range(5)],
+    )
+    found = search.search_combo(
+        None, "헬스장", "트레이너", _cfg(), known_urls={f"u{i}" for i in range(5)}
+    )
+    assert found == []
 
 
 def test_search_combo_filters_non_matching_titles(monkeypatch):

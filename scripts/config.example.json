@@ -1,7 +1,7 @@
 {
   "industries": ["헬스장", "필라테스", "요가", "종합스포츠센터", "PT샵"],
   "job_keywords": ["청소미화", "트레이너", "강사", "인포메이션", "코치", "재활", "센터장", "실장", "매니저"],
-  "sheet_id": "16odPp3iQ229dg062t3EK9Td7NBEqyeASAZExn3yLk-k",
+  "sheet_id": "YOUR_SHEET_ID",
   "sheet_gid": 424358704,
   "service_account_path": "./service_account.json",
   "user_data_dir": "./.pw-profile",

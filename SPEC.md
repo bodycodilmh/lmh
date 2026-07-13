@@ -21,7 +21,7 @@
 | 브라우저 자동화 | Playwright | 1.4x | Chromium, **headed(비헤드리스)** — 수동 로그인·안티봇 회피 |
 | 세션 유지 | Playwright persistent context | - | 로그인 세션 재사용(`user_data_dir`) |
 | 시트 연동 | gspread + google-auth | 최신 | **서비스계정 JSON 키** (`service_account.json`) |
-| 대상 시트 | Google Sheet | - | ID `16odPp3iQ229dg062t3EK9Td7NBEqyeASAZExn3yLk-k`, gid `424358704` |
+| 대상 시트 | Google Sheet | - | ID `YOUR_SHEET_ID`, gid `424358704` |
 | 스케줄 | macOS launchd (또는 cron) | - | **매주 금요일** 로컬 자동 실행 |
 | 오케스트레이션 | SKILL.md (Claude) | - | 스크립트 생성·실행·재개 안내 |
 

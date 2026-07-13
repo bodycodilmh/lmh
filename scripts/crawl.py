@@ -33,7 +33,7 @@ MAX_CONSECUTIVE_FAILURES = 10  # 이 이상 연속 실패면 중단
 BACKOFF_CAP_SEC = 60
 
 
-def run(config, page, ws, *, dry_run: bool, limit: int | None, logger) -> dict:
+def run(config, page, ws, *, dry_run: bool, limit: int | None, logger, pause: bool = True) -> dict:
     today = datetime.date.today().isoformat()
     seen = sheets.load_existing_keys(ws)
     processed = state.load_processed(STATE_PATH)
@@ -75,8 +75,8 @@ def run(config, page, ws, *, dry_run: bool, limit: int | None, logger) -> dict:
         time.sleep(min(2**consecutive, BACKOFF_CAP_SEC))  # 지수 백오프
 
     def on_progress(handled):
-        # pause_every 건마다 1~3분(config) 무작위 휴식 — 차단 예방
-        if config.pause_every > 0 and handled % config.pause_every == 0:
+        # pause_every 건마다 1~3분(config) 무작위 휴식 — 차단 예방(--no-pause 시 생략)
+        if pause and config.pause_every > 0 and handled % config.pause_every == 0:
             secs = random.uniform(config.pause_min_sec, config.pause_max_sec)
             logger.info(f"{handled}건 처리 — {secs:.0f}초 휴식")
             time.sleep(secs)
@@ -101,6 +101,9 @@ def main() -> int:
     parser.add_argument("--config", default="config.json", help="설정 파일 경로")
     parser.add_argument("--dry-run", action="store_true", help="시트/상태 미기록(시범)")
     parser.add_argument("--limit", type=int, default=None, help="처리할 공고 수 상한(테스트)")
+    parser.add_argument(
+        "--no-pause", action="store_true", help="10건마다 긴 휴식 생략(빠른 테스트)"
+    )
     args = parser.parse_args()
 
     try:
@@ -118,7 +121,15 @@ def main() -> int:
         ws = sheets.open_sheet(config)
         if not args.dry_run:
             sheets.ensure_header(ws)
-        stats = run(config, page, ws, dry_run=args.dry_run, limit=args.limit, logger=logger)
+        stats = run(
+            config,
+            page,
+            ws,
+            dry_run=args.dry_run,
+            limit=args.limit,
+            logger=logger,
+            pause=not args.no_pause,
+        )
         logger.info(f"완료: {stats}")
         print(f"✅ 완료: {stats}")
     except SessionExpiredError:

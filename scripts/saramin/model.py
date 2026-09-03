@@ -14,13 +14,14 @@ FIELD_ORDER = (
     "work_address",
     "manager",
     "contact",
+    "email",
     "industry",
     "posting_title",
     "url",
     "collected_at",
 )
 
-# 반드시 값이 있어야 하는 필드(빈칸 불가). 담당자/연락처/수집일은 빈칸 허용.
+# 반드시 값이 있어야 하는 필드(빈칸 불가). 담당자/연락처/이메일/수집일은 빈칸 허용.
 REQUIRED_FIELDS = ("business_name", "work_address", "industry", "url", "posting_title")
 
 
@@ -30,6 +31,7 @@ class PostingRecord:
     work_address: str = ""  # 근무지 주소
     manager: str = ""  # 담당자 (없으면 "")
     contact: str = ""  # 연락처 (없으면 "")
+    email: str = ""  # 담당자 이메일 (이메일 접수 공고에만 노출 — 없으면 "")
     industry: str = ""  # 업종 = 검색 카테고리
     posting_title: str = ""  # 공고명
     url: str = ""  # 공고 URL

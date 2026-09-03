@@ -68,6 +68,49 @@ def _clean_contact(text: str) -> str:
     return " / ".join(uniq)
 
 
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+# 사람인 자체 도메인 — 담당자 이메일이 아니라 고객센터/시스템 주소다.
+_EMAIL_DENY_DOMAINS = ("saramin.co.kr", "saramin.com")
+
+
+def _norm_label(text: str) -> str:
+    """dl.guide 라벨 비교용 정규화(공백·하이픈·점 제거 + 소문자). 'E-mail' → 'email'."""
+    return re.sub(r"[\s\-_.]", "", text).lower()
+
+
+def _first_email(text: str) -> str:
+    """문자열에서 담당자 이메일 1개. 사람인 도메인은 건너뛴다. 없으면 ''."""
+    for cand in _EMAIL_RE.findall(text or ""):
+        if any(cand.lower().endswith(d) for d in _EMAIL_DENY_DOMAINS):
+            continue
+        return cand
+    return ""
+
+
+def _pick_email(guide: dict) -> str:
+    """접수방법 dl.guide 에서 담당자 이메일 추출(없으면 '').
+
+    사람인은 이메일을 표준 필드로 노출하지 않는다. 실측한 라벨은
+    지원방법·접수양식·담당자·연락처 4종뿐이고, 이메일은 '이메일 접수' 공고에 한해
+    라벨 또는 값으로 나타난다. ① 이메일 계열 라벨의 값 → ② 그 외 라벨 값에 섞인 주소 순.
+
+    ★ 탐색 범위를 dl.guide 로 한정하는 것이 이 함수의 핵심이다. 페이지 전체를 정규식으로
+      긁으면 푸터(help@saramin.co.kr)와 광고 스크립트 안의 '타사' 이메일이 리드로
+      섞여 들어온다(실물 픽스처에서 확인됨).
+    """
+    for label, value in guide.items():
+        n = _norm_label(label)
+        if "이메일" in n or "email" in n or "전자우편" in n:
+            found = _first_email(value)
+            if found:
+                return found
+    for value in guide.values():
+        found = _first_email(value)
+        if found:
+            return found
+    return ""
+
+
 def _guide_map(section) -> dict:
     """메인 섹션의 접수방법 dl.guide 를 {라벨: 값} 으로."""
     info: dict[str, str] = {}
@@ -96,12 +139,13 @@ def parse_html(html: str, item: dict) -> PostingRecord:
     """공고 상세 HTML → PostingRecord. item = {industry, title, url}.
 
     필드 누락 시 예외 대신 빈 문자열(격리는 step-06). 담당자/연락처는 비공개면 빈칸.
+    이메일은 '이메일 접수' 공고에만 있으므로 대부분 빈칸인 것이 정상이다.
     """
     soup = BeautifulSoup(html, "lxml")
     url = item.get("url", "")
     section = _main_section(soup, url)
 
-    business_name = work_address = manager = contact = ""
+    business_name = work_address = manager = contact = email = ""
     if section is not None:
         cn = section.select_one(SEL["post_company_name"])
         if cn:
@@ -112,12 +156,14 @@ def parse_html(html: str, item: dict) -> PostingRecord:
         guide = _guide_map(section)
         manager = guide.get("담당자", "")
         contact = _clean_contact(guide.get("연락처", ""))
+        email = _pick_email(guide)
 
     return PostingRecord(
         business_name=business_name,
         work_address=work_address,
         manager=manager,
         contact=contact,
+        email=email,
         industry=item.get("industry", ""),
         posting_title=item.get("title", ""),
         url=url,

@@ -1,7 +1,12 @@
 """Google Sheets 연동 — 사용자 시트 레이아웃에 맞춰 append + 중복키 로드.
 
 시트 레이아웃(사용자 기존 시트 + '근무지주소' 열 추가): SHEET_HEADER 참조.
-  No·수집일자·업종·사업자명·담당자·연락처·진행상태·공고URL·비고(공고명)·근무지주소
+  No·수집일자·업종·사업자명·담당자·연락처·이메일·공고URL·비고(공고명)·근무지주소
+
+⚠️ '이메일'은 2026-09-03에 연락처와 공고 URL 사이로 삽입됐다. ensure_header()가 1행을
+   덮어쓰므로, 열 순서를 바꿀 때는 시트의 기존 데이터 행도 함께 밀어야 한다
+   (scripts/migrate_sheet_email_column.py 참조). 순서만 바꾸면 기존 행의
+   공고 URL·근무지주소 열이 어긋나 중복판정이 무너진다.
 
 harness:
 - 중복키는 코어 normalize.dedup_key 재사용(I1).
@@ -29,6 +34,7 @@ SHEET_HEADER = [
     "사업자명",
     "담당자",
     "연락처",
+    "이메일",
     "공고 URL",
     "비고(공고명)",
     "근무지주소",
@@ -48,6 +54,7 @@ def record_to_sheet_row(record: PostingRecord, no: int) -> list[str]:
         record.business_name,  # 사업자명
         record.manager,  # 담당자
         record.contact,  # 연락처
+        record.email,  # 이메일
         record.url,  # 공고 URL
         record.posting_title,  # 비고(공고명)
         record.work_address,  # 근무지주소

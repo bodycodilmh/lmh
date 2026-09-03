@@ -10,6 +10,7 @@ def _rec():
         work_address="대구 달서구 평리로 42",
         manager="박담당",
         contact="010-1111-2222",
+        email="hr@yellowgym.co.kr",
         industry="헬스장",
         posting_title="헬스 트레이너 모집",
         url="https://x/view?rec_idx=1",
@@ -26,12 +27,16 @@ def test_row_follows_sheet_header_order():
         "옐로우짐 용산육교점",  # 사업자명
         "박담당",  # 담당자
         "010-1111-2222",  # 연락처
+        "hr@yellowgym.co.kr",  # 이메일
         "https://x/view?rec_idx=1",  # 공고 URL
         "헬스 트레이너 모집",  # 비고(공고명)
         "대구 달서구 평리로 42",  # 근무지주소
     ]
     assert len(row) == len(SHEET_HEADER)
     assert "진행상태" not in SHEET_HEADER
+    # 이메일 열 위치 계약: 연락처와 공고 URL 사이(대표 지시 2026-09-03).
+    assert SHEET_HEADER.index("이메일") == SHEET_HEADER.index("연락처") + 1
+    assert SHEET_HEADER.index("공고 URL") == SHEET_HEADER.index("이메일") + 1
 
 
 def test_row_dedup_key_uses_business_and_address_columns():

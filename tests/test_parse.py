@@ -6,7 +6,13 @@ harness I8: pre-commit 게이트로 강제. 사람인 상세 구조가 바뀌면
 
 from pathlib import Path
 
-from saramin.posting import _clean_address, _clean_contact, parse_html, rec_idx_from_url
+from saramin.posting import (
+    _clean_address,
+    _clean_contact,
+    _pick_email,
+    parse_html,
+    rec_idx_from_url,
+)
 
 FIX = Path(__file__).parent / "fixtures" / "sanitized"
 
@@ -60,6 +66,47 @@ def test_parse_min_fixture_extracts_all_fields():
     assert r.contact == "010-0000-0000"
     assert r.industry == "헬스장"
     assert r.is_valid()
+
+
+def test_parse_min_fixture_has_no_email():
+    """'사람인 입사지원' 공고엔 이메일이 없다 — 빈칸이 정상(실측)."""
+    item = {"industry": "헬스장", "title": "t", "url": "https://x/view?rec_idx=99999999"}
+    r = parse_html(_load("posting_min.html"), item)
+    assert r.email == ""
+    assert r.is_valid()  # 이메일은 필수필드가 아니다
+
+
+def test_parse_email_fixture_extracts_email():
+    """'이메일 접수' 공고는 dl.guide 라벨(E-mail)에서 담당자 이메일을 뽑는다."""
+    item = {
+        "industry": "필라테스",
+        "title": "테스트필라테스 강사 모집",
+        "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=99999999",
+    }
+    r = parse_html(_load("posting_email_min.html"), item)
+    assert r.email == "hr@testpilates.co.kr"
+    assert r.business_name == "테스트필라테스 서초점"
+    assert r.contact == "010-2222-3333"
+
+
+def test_parse_email_never_takes_footer_or_recommendation_address():
+    """푸터(사람인)·추천공고(타사) 이메일이 리드로 새어 들어오면 안 된다."""
+    item = {"industry": "필라테스", "title": "t", "url": "https://x/view?rec_idx=99999999"}
+    r = parse_html(_load("posting_email_min.html"), item)
+    assert "saramin" not in r.email
+    assert "other-company" not in r.email
+
+
+def test_pick_email_label_variants_and_denylist():
+    assert _pick_email({"이메일": "a@b.co.kr"}) == "a@b.co.kr"
+    assert _pick_email({"E-mail": "a@b.co.kr"}) == "a@b.co.kr"
+    assert _pick_email({"이메일 주소": "a@b.co.kr"}) == "a@b.co.kr"
+    # 라벨이 없어도 dl.guide 값 안에 섞여 있으면 줍는다(범위는 여전히 메인 섹션).
+    assert _pick_email({"지원방법": "이메일 접수 (hr@c.kr 로 보내주세요)"}) == "hr@c.kr"
+    # 사람인 도메인은 담당자 이메일이 아니다.
+    assert _pick_email({"이메일": "help@saramin.co.kr"}) == ""
+    # 없으면 빈칸(대부분의 공고)
+    assert _pick_email({"지원방법": "사람인 입사지원", "담당자": "홍길동"}) == ""
 
 
 def test_parse_scopes_to_main_section_not_recommendations():

@@ -6,7 +6,7 @@ harness I9: 잘못된 config는 크롤 시작 전에 명확한 메시지로 즉�
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from typing import Any
 
@@ -31,6 +31,8 @@ class Config:
     pause_every: int = 10  # 이 건수마다 긴 휴식(차단 예방)
     pause_min_sec: float = 60.0  # 휴식 최소(초)
     pause_max_sec: float = 180.0  # 휴식 최대(초)
+    # 법적 승인 블록. 없으면 빈 dict → legal.is_approved() 가 False(차단)로 본다.
+    legal_ack: dict = field(default_factory=dict)
 
 
 # (키, 타입, 비어있으면 안 되는가)
@@ -52,6 +54,7 @@ _OPTIONAL_DEFAULTS: dict[str, Any] = {
     "pause_every": 10,
     "pause_min_sec": 60.0,
     "pause_max_sec": 180.0,
+    "legal_ack": {},
 }
 
 
@@ -111,4 +114,5 @@ def load_config(path: str) -> Config:
         pause_every=int(merged["pause_every"]),
         pause_min_sec=float(merged["pause_min_sec"]),
         pause_max_sec=float(merged["pause_max_sec"]),
+        legal_ack=merged["legal_ack"] if isinstance(merged["legal_ack"], dict) else {},
     )

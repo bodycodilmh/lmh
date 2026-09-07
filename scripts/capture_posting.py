@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from bs4 import BeautifulSoup  # noqa: E402
 
-from saramin import session  # noqa: E402
+from saramin import legal, session  # noqa: E402
 from saramin.config import load_config  # noqa: E402
 from saramin.page_selectors import HOME_URL  # noqa: E402
 
@@ -77,6 +77,13 @@ def main() -> int:
     args = ap.parse_args()
 
     config = load_config("config.json")
+    # ★ 법적 승인 관문 — 브라우저 기동 전 통과 필수(saramin/legal.py 단일 소스).
+    try:
+        legal.require_acknowledgement(config.legal_ack, ROOT)
+    except (legal.SkillSuspendedError, legal.AcknowledgementDeclinedError) as e:
+        print(f"\n중단: {e}", file=sys.stderr)
+        return 6
+
     pw, context = session.launch(config)
     try:
         page = context.pages[0] if context.pages else context.new_page()

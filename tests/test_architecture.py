@@ -244,3 +244,49 @@ def test_gitignore_blocks_secrets():
             f"❌ .gitignore 에 '{needle}' 규칙이 없습니다.\n"
             f"✅ 시크릿/세션 경로를 .gitignore 에 추가하세요.\n📖 AGENTS.md I10"
         )
+
+
+# --- I11: 법적 승인 게이트 우회 금지 (2026-09-04) ---
+
+SARAMIN_FACING = ("crawl.py", "capture_posting.py", "verify_selectors.py")
+
+
+def test_i11_saramin_scripts_pass_legal_gate():
+    """I11: 사람인에 접속하는 스크립트는 전부 법적 승인 게이트를 통과해야 한다."""
+    for name in SARAMIN_FACING:
+        src = (ROOT / "scripts" / name).read_text(encoding="utf-8")
+        assert "require_acknowledgement" in src, (
+            f"❌ {name} 이 법적 승인 게이트를 호출하지 않습니다.\n"
+            f"✅ session.launch() 앞에 legal.require_acknowledgement 를 두세요.\n"
+            f"📖 AGENTS.md 불변식 I11\n🔧 scripts/saramin/legal.py"
+        )
+
+
+def test_i11_no_bypass_flags():
+    """I11: 게이트를 건너뛰는 우회 플래그를 만들지 말 것."""
+    banned = ("--force", "--no-legal", "--skip-legal", "SKIP_LEGAL", "FORCE_RUN")
+    for name in SARAMIN_FACING:
+        src = (ROOT / "scripts" / name).read_text(encoding="utf-8")
+        for token in banned:
+            assert token not in src, (
+                f"❌ {name} 에 게이트 우회로 보이는 '{token}' 이 있습니다.\n"
+                f"✅ 승인은 config.json legal_ack 로만, 확인은 대화형으로만 받습니다.\n"
+                f"📖 AGENTS.md 불변식 I11"
+            )
+
+
+def test_i11_default_is_blocked():
+    """I11: legal_ack 가 없거나 불완전하면 기본값은 '차단'이어야 한다."""
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from saramin import legal
+
+    assert legal.is_approved(None) is False, (
+        "❌ legal_ack 없음이 통과됩니다(기본값은 차단이어야 함)."
+    )
+    assert legal.is_approved({}) is False
+    assert legal.is_approved({"status": "approved"}) is False, (
+        "❌ 승인자·승인일·근거 없이 통과됩니다.\n"
+        "✅ approved_by/approved_at/basis 를 모두 요구하세요."
+    )

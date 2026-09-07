@@ -1,6 +1,22 @@
 {
-  "industries": ["헬스장", "필라테스", "요가", "종합스포츠센터", "PT샵"],
-  "job_keywords": ["청소미화", "트레이너", "강사", "인포메이션", "코치", "재활", "센터장", "실장", "매니저"],
+  "industries": [
+    "헬스장",
+    "필라테스",
+    "요가",
+    "종합스포츠센터",
+    "PT샵"
+  ],
+  "job_keywords": [
+    "청소미화",
+    "트레이너",
+    "강사",
+    "인포메이션",
+    "코치",
+    "재활",
+    "센터장",
+    "실장",
+    "매니저"
+  ],
   "sheet_id": "YOUR_SHEET_ID",
   "sheet_gid": 424358704,
   "service_account_path": "./service_account.json",
@@ -12,5 +28,12 @@
   "max_items_per_keyword": 20,
   "pause_every": 10,
   "pause_min_sec": 60,
-  "pause_max_sec": 180
+  "pause_max_sec": 180,
+  "legal_ack": {
+    "status": "blocked",
+    "approved_by": "",
+    "approved_at": "",
+    "basis": "",
+    "_note": "2026-09-04 중단. 법무 검토 후에만 approved 로 변경할 것. 근거: 법적_위험_검토.md"
+  }
 }

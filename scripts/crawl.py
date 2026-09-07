@@ -19,11 +19,12 @@ import random
 import sys
 import time
 
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from playwright.sync_api import Error as PlaywrightError  # noqa: E402
 
-from saramin import notify, pipeline, search, session, sheets, state  # noqa: E402
+from saramin import legal, notify, pipeline, search, session, sheets, state  # noqa: E402
 from saramin.config import ConfigError, load_config  # noqa: E402
 from saramin.errors import AbortCrawlError, SessionExpiredError  # noqa: E402
 from saramin.logutil import get_logger  # noqa: E402
@@ -126,6 +127,13 @@ def main() -> int:
         print(f"❌ 설정 오류:\n{e}", file=sys.stderr)
         print("🔧 scripts/config.example.json 을 복사해 config.json 을 만드세요.", file=sys.stderr)
         return 2
+
+    # ★ 법적 승인 관문 — 브라우저를 띄우기 전에 통과해야 한다(saramin/legal.py 단일 소스).
+    try:
+        legal.require_acknowledgement(config.legal_ack, ROOT)
+    except (legal.SkillSuspendedError, legal.AcknowledgementDeclinedError) as e:
+        print(f"\n중단: {e}", file=sys.stderr)
+        return 6
 
     logger = get_logger()
     pw, context = session.launch(config)
